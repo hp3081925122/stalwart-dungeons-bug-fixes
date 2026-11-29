@@ -1072,4 +1072,47 @@ public final class SdBugfixGameTests {
 
         helper.succeed();
     }
+
+    @GameTest(template = EMPTY_TEMPLATE, templateNamespace = Stalwartdungeonsbugfix.MOD_ID)
+    public static void testAncientFireCraftingRemainingPreservesNbtAndUnbreakable(GameTestHelper helper) {
+        // 1. 普通附魔/改名/自定义 NBT 的远古之火参与合成后应保留全部数据并扣减 1 点耐久
+        ItemStack fire = new ItemStack(StalwartDungeonsModItems.ANCIENT_FIRE.get());
+        fire.enchant(Enchantments.UNBREAKING, 3);
+        fire.setHoverName(Component.literal("RelicFlame"));
+        fire.getOrCreateTag().putString("sd_custom_marker", "preserved");
+        fire.setDamageValue(10);
+
+        ItemStack remaining = fire.getCraftingRemainingItem();
+        helper.assertFalse(remaining.isEmpty(), "AncientFire crafting remainder must not be empty when durability remains");
+        helper.assertTrue(remaining.is(StalwartDungeonsModItems.ANCIENT_FIRE.get()), "Remainder item type mismatch");
+        helper.assertTrue(remaining.getCount() == 1, "Remainder count must be 1, got " + remaining.getCount());
+        helper.assertTrue(remaining.getDamageValue() == 11, "Remainder damage must increment by 1 (expected 11), got " + remaining.getDamageValue());
+        helper.assertTrue(remaining.getEnchantmentLevel(Enchantments.UNBREAKING) == 3, "Remainder must preserve enchantments");
+        helper.assertTrue(remaining.hasCustomHoverName() && "RelicFlame".equals(remaining.getHoverName().getString()),
+                "Remainder must preserve custom hover name");
+        helper.assertTrue(remaining.hasTag() && "preserved".equals(remaining.getTag().getString("sd_custom_marker")),
+                "Remainder must preserve custom NBT");
+        helper.assertTrue(fire.getDamageValue() == 10, "Original stack must not be mutated in place");
+
+        // 2. 剩余 1 点耐久（damage = maxDamage - 1）时参与合成后应正常耗尽并返回空栈
+        ItemStack almostBroken = new ItemStack(StalwartDungeonsModItems.ANCIENT_FIRE.get());
+        almostBroken.setDamageValue(almostBroken.getMaxDamage() - 1);
+        helper.assertTrue(almostBroken.getCraftingRemainingItem().isEmpty(),
+                "AncientFire with 1 durability left must break to ItemStack.EMPTY after crafting");
+
+        // 3. 携带 Unbreakable 标签的远古之火即使位于最后 1 点耐久也不扣耐久、不损毁且保留全部数据
+        ItemStack unbreakableFire = fire.copy();
+        unbreakableFire.setDamageValue(unbreakableFire.getMaxDamage() - 1);
+        unbreakableFire.getOrCreateTag().putBoolean("Unbreakable", true);
+        ItemStack unbreakableRemaining = unbreakableFire.getCraftingRemainingItem();
+        helper.assertFalse(unbreakableRemaining.isEmpty(), "Unbreakable AncientFire must never break in crafting");
+        helper.assertTrue(unbreakableRemaining.getDamageValue() == unbreakableFire.getMaxDamage() - 1,
+                "Unbreakable AncientFire damage must stay unchanged");
+        helper.assertTrue(unbreakableRemaining.getEnchantmentLevel(Enchantments.UNBREAKING) == 3,
+                "Unbreakable AncientFire must preserve enchantments");
+        helper.assertTrue(unbreakableRemaining.hasTag() && unbreakableRemaining.getTag().getBoolean("Unbreakable"),
+                "Unbreakable tag must be preserved");
+
+        helper.succeed();
+    }
 }

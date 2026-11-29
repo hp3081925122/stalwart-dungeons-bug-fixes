@@ -143,7 +143,7 @@ public final class SdBugfixConfig {
 
         common.comment("物品、附魔与工具机制修复 / Items, Enchantments and Tools").push("items");
         FIX_ITEM_PROCEDURES_AND_MECHANICS = common
-                .comment("修复下界之锤自动熔炼因方块已被破坏为空气而失效、三面盾牌松手扫描全服熔炼配方并可能误射隐形箭、远古之火与盾牌事件客户端错误、雷击附魔每帧分配与铁砧误附魔、锤类闪电未设施法者及可怕火枪幽灵火 / Fix Nether Hammer broken auto-smelt, 3 shields smelting recipe scan hack, Ancient Fire, SdShieldPr, Thunder Strike enchantment, hammer lightning cause, and Awful Gun ghost fire.")
+                .comment("修复下界之锤自动熔炼因方块已被破坏为空气而失效、三面盾牌松手扫描全服熔炼配方并可能误射隐形箭、远古之火参与合成保留附魔/改名/NBT 并尊重 Unbreakable（MCR-66）与右键事件修复、雷击附魔每帧分配与铁砧误附魔、锤类闪电未设施法者及可怕火枪幽灵火 / Fix Nether Hammer broken auto-smelt, 3 shields smelting recipe scan hack, Ancient Fire crafting remainder NBT/Unbreakable preservation (MCR-66) and use procedure, SdShieldPr, Thunder Strike enchantment, hammer lightning cause, and Awful Gun ghost fire.")
                 .define("fixItemProceduresAndMechanics", true);
         FIX_CUSTOM_SHIELDS = common
                 .comment("修复钨盾/疣化钨盾/紫颂盾在 1.20.1 缺失 ToolActions.SHIELD_BLOCK 导致完全无法格挡的问题，补齐铁砧修理材料并避免与原版盾牌耐久消耗重复扣血 / Restore real shield blocking (ToolActions.SHIELD_BLOCK), anvil repair ingredients, and vanilla durability/disable behavior on Tungsten, Warted Tungsten, and Chorundum shields.")

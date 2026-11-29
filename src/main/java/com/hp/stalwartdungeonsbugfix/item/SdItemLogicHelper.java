@@ -373,4 +373,30 @@ public final class SdItemLogicHelper {
         double posZ = tag.getDouble("posZ");
         tooltip.add(Component.literal("§7[" + posX + " " + posY + " " + posZ + "]"));
     }
+
+    /**
+     * 计算远古之火参与工作台合成后的留存物品栈（修复 MCR-66）：
+     * 基于原物品栈复制（数量规范为 1）以完整保留附魔、铁砧自定义名称与全部 NBT，
+     * 尊重 Unbreakable 标签，并在普通情况下扣减 1 点耐久（耐久耗尽时返回空栈）。
+     */
+    public static ItemStack createAncientFireCraftingRemaining(ItemStack original) {
+        if (original == null || original.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack copy = original.copy();
+        copy.setCount(1);
+        if (!copy.isDamageableItem()) {
+            return copy;
+        }
+        CompoundTag tag = copy.getTag();
+        if (tag != null && tag.getBoolean("Unbreakable")) {
+            return copy;
+        }
+        int nextDamage = copy.getDamageValue() + 1;
+        if (nextDamage >= copy.getMaxDamage()) {
+            return ItemStack.EMPTY;
+        }
+        copy.setDamageValue(nextDamage);
+        return copy;
+    }
 }
