@@ -7,7 +7,6 @@
   "plugin": "com.hp.stalwartdungeonsbugfix.core.SdBugfixMixinPlugin",
   "mixins": [
     "core.StalwartDungeonsModMixin",
-    "core.LivingEntityEffectGuardMixin",
     "world.AwfulDungeonsFeatureMixin",
     "world.KeepingCastleFeatureMixin",
     "world.EndDungeonFeatureMixin",

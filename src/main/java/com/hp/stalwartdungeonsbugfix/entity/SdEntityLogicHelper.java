@@ -202,7 +202,7 @@ public final class SdEntityLogicHelper {
         if (entity == null || !(world instanceof ServerLevel serverLevel)) {
             return;
         }
-        if (SdEffectRenewalGuard.isRefreshing() || SdEffectRenewalGuard.isEarlyRemoval()) {
+        if (!SdEffectRenewalGuard.consumeNaturalExpiry(entity)) {
             return;
         }
         if (!entity.isAlive() || entity instanceof NetherWartCocoonEntity || entity instanceof SporeProjectileEntity) {

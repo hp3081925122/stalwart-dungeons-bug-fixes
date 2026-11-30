@@ -7,7 +7,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.mcreator.stalwartdungeons.potion.SporeMobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityStruckByLightningEvent;
+import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -23,6 +27,21 @@ public final class SdServerLifecycleHandler {
     public void onServerStopped(ServerStoppedEvent event) {
         SdWorkQueueManager.clear();
         SdBlockLogicHelper.clearCooldowns();
+    }
+
+    @SubscribeEvent
+    public void onEffectExpired(MobEffectEvent.Expired event) {
+        MobEffectInstance instance = event.getEffectInstance();
+        if (instance != null && instance.getEffect() instanceof SporeMobEffect) {
+            SdEffectRenewalGuard.markNaturalExpiry(event.getEntity());
+        }
+    }
+
+    @SubscribeEvent
+    public void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            SdEffectRenewalGuard.clear();
+        }
     }
 
     @SubscribeEvent

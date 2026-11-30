@@ -1,48 +1,34 @@
 package com.hp.stalwartdungeonsbugfix.core;
 
+import net.minecraft.world.entity.Entity;
+
 /**
- * 线程局部药水效果生命周期守卫：
- * 1. 记录 LivingEntity.onEffectUpdated 刷新窗口，防止孢子效果续期时误触发 removeAttributeModifiers 生成下界疣茧；
- * 2. 记录 LivingEntity.onEffectRemoved 中剩余时长 > 0 的提前净化/清除窗口（牛奶、不死图腾、指令清除等），防止反向召唤茧。
+ * 孢子效果自然到期标记。
+ * Forge 在 LivingEntity.tickEffects 中先发布 MobEffectEvent.Expired，紧接着同步调用 onEffectRemoved，
+ * 进而触发 SporeMobEffect.removeAttributeModifiers。只有带此标记的调用才是自然到期；
+ * 续期（onEffectUpdated）与牛奶/图腾/指令提前清除都不会经过 Expired 事件，因此不会生成下界疣茧。
+ * 不再 Mixin LivingEntity，避免与其他改动 LivingEntity 的模组或混合服务端冲突。
  */
 public final class SdEffectRenewalGuard {
-    private static final ThreadLocal<Integer> REFRESH_DEPTH = ThreadLocal.withInitial(() -> 0);
-    private static final ThreadLocal<Integer> EARLY_REMOVAL_DEPTH = ThreadLocal.withInitial(() -> 0);
+    private static final ThreadLocal<Entity> EXPIRING = new ThreadLocal<>();
 
     private SdEffectRenewalGuard() {
     }
 
-    public static void enterRefresh() {
-        REFRESH_DEPTH.set(REFRESH_DEPTH.get() + 1);
+    public static void markNaturalExpiry(Entity entity) {
+        EXPIRING.set(entity);
     }
 
-    public static void exitRefresh() {
-        int next = REFRESH_DEPTH.get() - 1;
-        if (next <= 0) {
-            REFRESH_DEPTH.remove();
-        } else {
-            REFRESH_DEPTH.set(next);
+    /** 若该实体刚刚自然到期则返回 true 并消耗标记。 */
+    public static boolean consumeNaturalExpiry(Entity entity) {
+        if (entity != null && EXPIRING.get() == entity) {
+            EXPIRING.remove();
+            return true;
         }
+        return false;
     }
 
-    public static boolean isRefreshing() {
-        return REFRESH_DEPTH.get() > 0;
-    }
-
-    public static void enterEarlyRemoval() {
-        EARLY_REMOVAL_DEPTH.set(EARLY_REMOVAL_DEPTH.get() + 1);
-    }
-
-    public static void exitEarlyRemoval() {
-        int next = EARLY_REMOVAL_DEPTH.get() - 1;
-        if (next <= 0) {
-            EARLY_REMOVAL_DEPTH.remove();
-        } else {
-            EARLY_REMOVAL_DEPTH.set(next);
-        }
-    }
-
-    public static boolean isEarlyRemoval() {
-        return EARLY_REMOVAL_DEPTH.get() > 0;
+    public static void clear() {
+        EXPIRING.remove();
     }
 }
